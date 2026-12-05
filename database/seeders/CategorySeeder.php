@@ -4,25 +4,22 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class CategorySeeder extends Seeder
 {
     public function run(): void
     {
+        // slug is also the image file name: public/images/{slug}.jpg
         $categories = [
-            'Men' => 'Tailored shirts, trousers and essentials for men.',
-            'Women' => 'Elegant dresses, tops and everyday pieces for women.',
-            'Casual Wear' => 'Relaxed, comfortable styles for every day.',
-            'Accessories' => 'Finishing touches: bags, belts, scarves and more.',
+            ['name' => "Men's Fashion", 'slug' => 'men', 'description' => 'Tailored shirts, tees and essentials for men.'],
+            ['name' => "Women's Fashion", 'slug' => 'women', 'description' => 'Elegant dresses, tops and everyday pieces for women.'],
+            ['name' => 'Footwear', 'slug' => 'footwear', 'description' => 'Sneakers, loafers and shoes for every occasion.'],
+            ['name' => 'Bags', 'slug' => 'bags', 'description' => 'Backpacks, totes and bags built for daily life.'],
+            ['name' => 'Accessories', 'slug' => 'accessories', 'description' => 'Finishing touches: belts, scarves and more.'],
         ];
 
-        foreach ($categories as $name => $description) {
-            Category::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'description' => $description,
-            ]);
+        foreach ($categories as $category) {
+            Category::create($category);
         }
     }
 }
