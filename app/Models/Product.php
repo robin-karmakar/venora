@@ -56,15 +56,37 @@ class Product extends Model
     }
 
     /** Discount percentage, or null when there is no discount. */
-    public function getDiscountPercentAttribute(): ?int
+    /** Price the customer really pays, after the admin-controlled discount. */
+    public function getFinalPriceAttribute(): float
+    {
+        return app(\App\Services\PricingService::class)->finalPrice($this);
+    }
+
+    /**
+     * The crossed-out "was" price. compare_price is display-only: it is used only
+     * when it is higher than the normal price, and it never causes a second discount.
+     */
+    public function getReferencePriceAttribute(): float
     {
         $price = (float) $this->price;
         $compare = (float) $this->compare_price;
 
-        if ($compare <= 0 || $compare <= $price) {
+        return $compare > $price ? $compare : $price;
+    }
+
+    /** True when the customer pays less than the crossed-out price. */
+    public function getHasDiscountAttribute(): bool
+    {
+        return $this->final_price < $this->reference_price;
+    }
+
+    /** Percent saved compared to the crossed-out price, or null when nothing is saved. */
+    public function getDiscountPercentAttribute(): ?int
+    {
+        if (!$this->has_discount) {
             return null;
         }
 
-        return (int) round((1 - $price / $compare) * 100);
+        return (int) round((1 - $this->final_price / $this->reference_price) * 100);
     }
 }
