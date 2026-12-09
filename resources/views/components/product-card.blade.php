@@ -9,11 +9,14 @@
 
         @if ($product->stock <= 0)
             <span
-                class="absolute left-2 top-2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">Sold
-                out</span>
-        @elseif ($product->discount_percent)
+                class="absolute left-2 top-2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">
+                Sold out
+            </span>
+        @elseif ($product->has_discount)
             <span
-                class="absolute left-2 top-2 rounded-full bg-gold px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">Sale</span>
+                class="absolute left-2 top-2 rounded-full bg-gold px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">
+                Sale
+            </span>
         @endif
     </a>
 
@@ -21,18 +24,25 @@
         <h3 class="font-sans text-sm font-medium text-ink">
             <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
         </h3>
+
         <p class="mt-1 text-sm">
-            <span class="font-semibold text-ink">{{ \App\Support\Money::bdt($product->price) }}</span>
-            @if ($product->discount_percent)
-                <span class="ml-1 text-muted line-through">{{ \App\Support\Money::bdt($product->compare_price) }}</span>
+            <span class="font-semibold text-ink">
+                {{ \App\Support\Money::bdt($product->final_price) }}
+            </span>
+
+            @if ($product->has_discount)
+                <span class="ml-1 text-muted line-through">
+                    {{ \App\Support\Money::bdt($product->reference_price) }}
+                </span>
             @endif
         </p>
 
         <div class="mt-auto pt-3 sm:pt-4">
             @if ($product->stock <= 0)
-                <x-button class="w-full rounded-full px-3 py-2 text-xs sm:text-sm" disabled>Sold out</x-button>
+                <x-button class="w-full rounded-full px-3 py-2 text-xs sm:text-sm" disabled>
+                    Sold out
+                </x-button>
             @else
-                {{-- Phase 3: this will add to cart. For now it opens the product page to pick size and color. --}}
                 <x-button :href="route('products.show', $product)" class="w-full rounded-full px-3 py-2 text-xs sm:text-sm">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 016 0v2" />

@@ -39,19 +39,18 @@
                 <h1 class="text-3xl sm:text-4xl">{{ $product->name }}</h1>
 
                 <p class="mt-4 flex items-center gap-3">
-                    <span class="text-2xl font-semibold text-ink">{{ \App\Support\Money::bdt($product->price) }}</span>
-                    @if ($product->discount_percent)
-                        <span class="text-muted line-through">{{ \App\Support\Money::bdt($product->compare_price) }}</span>
-                        <span class="bg-sand px-2 py-1 text-xs font-medium text-gold-dark">{{ $product->discount_percent }}%
-                            OFF</span>
+                    <span class="text-2xl font-semibold text-ink">{{ \App\Support\Money::bdt($product->final_price) }}</span>
+                    @if ($product->has_discount)
+                        <span class="text-muted line-through">{{ \App\Support\Money::bdt($product->reference_price) }}</span>
+                        <span class="bg-sand px-2 py-1 text-xs font-medium text-gold-dark">{{ $product->discount_percent }}% OFF</span>
                     @endif
                 </p>
 
                 <p class="mt-5 text-sm leading-relaxed">{{ \Illuminate\Support\Str::limit($product->description, 160) }}</p>
 
-                {{-- This form is connected to the cart in Phase 3 --}}
-                <form id="add-to-cart-form" class="mt-8 space-y-6">
-
+                <form id="add-to-cart-form" method="POST" action="{{ route('cart.store') }}" class="mt-8 space-y-6">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
                     @if ($product->sizes)
                         <div>
                             <p class="mb-2 text-sm font-medium text-ink">Size</p>
@@ -101,7 +100,7 @@
                                 class="w-12 border-0 bg-transparent text-center text-sm focus:outline-none">
                             <button type="button" id="qty-plus" class="px-4 py-3" aria-label="Increase quantity">+</button>
                         </div>
-                        <x-button class="flex-1" :disabled="$product->stock <= 0">Add to Cart</x-button>
+                        <x-button type="submit" class="flex-1" :disabled="$product->stock <= 0">Add to Cart</x-button>
                     </div>
                 </form>
 
@@ -115,8 +114,8 @@
                     </div>
                     <div data-tab-panel="desc" class="pt-5 text-sm leading-relaxed">{{ $product->description }}</div>
                     <div data-tab-panel="ship" class="hidden pt-5 text-sm leading-relaxed">
-                        Free shipping on orders over ৳1,999. Delivery within 2–5 working days. Cash on Delivery available.
-                        Easy returns within 7 days.
+                        @if ($freeShippingMin) Free shipping on orders over {{ $freeShippingMin }}. @endif
+                        Delivery within 2–5 working days. Cash on Delivery available. Easy returns within 7 days.
                     </div>
                 </div>
             </div>

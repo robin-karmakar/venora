@@ -20,9 +20,11 @@
     {{-- Announcement bar --}}
     <div class="bg-ink text-[11px] text-ivory sm:text-xs">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
-            <span class="flex-1">Free shipping on orders over ৳1,999</span>
+            <span
+                class="flex-1 text-right">{{ $maxDiscount ? 'Up to ' . $maxDiscount . '% OFF' : 'Cash on Delivery available' }}</span>
             <span class="h-4 w-px bg-white/30"></span>
-            <span class="flex-1 text-right">Up to 50% OFF</span>
+            <span
+                class="flex-1 text-right">{{ $maxDiscount ? 'Up to ' . $maxDiscount . '% OFF' : 'Cash on Delivery available' }}</span>
         </div>
     </div>
 
@@ -96,20 +98,43 @@
                     </svg>
                 </button>
 
-                {{-- Account and Cart links are connected in Phase 3 --}}
-                <a href="#" aria-label="Account">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" />
-                    </svg>
-                </a>
-                <a href="#" aria-label="Cart" class="relative">
+                {{-- Account --}}
+                @auth
+                    <div class="group relative">
+                        <button type="button" aria-label="Account">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" />
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 top-full hidden pt-4 group-hover:block group-focus-within:block">
+                            <div class="min-w-48 border border-sand bg-white py-2 text-sm shadow-sm">
+                                <p class="px-4 py-2 text-xs text-muted">Hello, {{ auth()->user()->name }}</p>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit"
+                                        class="block w-full px-4 py-2 text-left hover:bg-ivory">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" aria-label="Login">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" />
+                        </svg>
+                    </a>
+                @endauth
+
+                {{-- Cart --}}
+                <a href="{{ route('cart.index') }}" aria-label="Cart" class="relative">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 016 0v2" />
                     </svg>
                     <span
-                        class="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] text-white">0</span>
+                        class="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] text-white">{{ $cartCount }}</span>
                 </a>
             </div>
         </div>
@@ -130,9 +155,30 @@
                 <a href="{{ route('products.index', ['category' => $cat->slug]) }}"
                     class="block pl-3 text-muted">{{ $cat->name }}</a>
             @endforeach
+            <a href="{{ route('cart.index') }}" class="block">Cart ({{ $cartCount }})</a>
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="block">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="block">Login</a>
+                <a href="{{ route('register') }}" class="block">Register</a>
+            @endauth
         </div>
     </header>
-
+    {{-- Flash messages --}}
+    @if (session('success') || session('error'))
+        <div class="border-b border-sand text-sm {{ session('error') ? 'bg-red-50 text-red-800' : 'bg-sand/60 text-ink' }}">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+                <span>{{ session('error') ?? session('success') }}</span>
+                @if (session('success') && !request()->routeIs('cart.index'))
+                    <a href="{{ route('cart.index') }}" class="shrink-0 font-medium text-gold-dark hover:underline">View cart
+                        →</a>
+                @endif
+            </div>
+        </div>
+    @endif
     <main class="flex-1">
         @yield('content')
     </main>
@@ -165,7 +211,9 @@
             <div>
                 <h4 class="mb-4 text-sm font-semibold text-gold">Customer Care</h4>
                 <ul class="space-y-2 text-sm text-ivory/70">
-                    <li>Free shipping over ৳1,999</li>
+                    @if ($freeShippingMin)
+                        <li>Free shipping over {{ $freeShippingMin }}</li>
+                    @endif
                     <li>Cash on Delivery</li>
                     <li>Easy returns within 7 days</li>
                 </ul>
