@@ -36,8 +36,14 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $cart->mergeGuestCart(Auth::user());
 
-        // Admin users are redirected to /admin in Phase 3A-3
-        return redirect()->intended(route('home'));
+        // Redirect admins to the admin dashboard and customers to the homepage.
+        $user = Auth::user();
+
+        $default = $user instanceof User && $user->isAdmin()
+            ? route('admin.dashboard')
+            : route('home');
+
+        return redirect()->intended($default);
     }
 
     public function register(Request $request, CartService $cart)

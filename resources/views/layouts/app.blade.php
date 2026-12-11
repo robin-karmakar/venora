@@ -110,6 +110,9 @@
                         <div class="absolute right-0 top-full hidden pt-4 group-hover:block group-focus-within:block">
                             <div class="min-w-48 border border-sand bg-white py-2 text-sm shadow-sm">
                                 <p class="px-4 py-2 text-xs text-muted">Hello, {{ auth()->user()->name }}</p>
+                                @if (auth()->user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 hover:bg-ivory">Admin Panel</a>
+                                @endif
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"

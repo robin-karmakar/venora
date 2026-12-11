@@ -85,4 +85,21 @@ class Discount extends Model
     {
         return $this->belongsTo(Product::class);
     }
+    /** running | scheduled | expired | inactive, shown as a badge in the admin list. */
+    public function getStatusAttribute(): string
+    {
+        if (!$this->is_active) {
+            return 'inactive';
+        }
+
+        if ($this->starts_at && $this->starts_at->isFuture()) {
+            return 'scheduled';
+        }
+
+        if ($this->ends_at && $this->ends_at->isPast()) {
+            return 'expired';
+        }
+
+        return 'running';
+    }    
 }
