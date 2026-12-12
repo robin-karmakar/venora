@@ -66,6 +66,12 @@ return [
     */
 
     'timezone' => 'UTC',
+    /*
+| Timezone used only to DISPLAY times and to read admin form input.
+| The database and application logic always stay in UTC.
+| Change it per client in .env (APP_DISPLAY_TIMEZONE=Asia/Kolkata).
+*/
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Dhaka'),
 
     /*
     |--------------------------------------------------------------------------
