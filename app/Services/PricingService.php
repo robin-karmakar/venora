@@ -35,7 +35,7 @@ class PricingService
             $level = $active->where('type', $type);
 
             if ($level->isNotEmpty()) {
-                return $level->sortByDesc('percent')->first();
+                return $level->sortBy([['percent', 'desc'], ['id', 'desc']])->first();
             }
         }
 
@@ -43,10 +43,16 @@ class PricingService
     }
 
     /** Final unit price in taka. 100% discount gives 0. */
+    /** Final unit price in taka. 100% discount gives 0. */
     public function finalPrice(Product $product): float
     {
+        return $this->priceAfter($product, $this->discountFor($product));
+    }
+
+    /** Same calculation when the applicable discount is already known (saves a query). */
+    public function priceAfter(Product $product, ?Discount $discount): float
+    {
         $price = (float) $product->price;
-        $discount = $this->discountFor($product);
 
         if (!$discount) {
             return $price;
@@ -60,7 +66,11 @@ class PricingService
     {
         return Discount::currentlyActive()->max('percent');
     }
-
+    /** The running discount with the highest percent (newest wins a tie). Used by the promo banner. */
+    public function topDiscount(): ?Discount
+    {
+        return Discount::currentlyActive()->orderByDesc('percent')->orderByDesc('id')->first();
+    }
     /** Shipping rules, read from the database. */
     public function shippingRules(): array
     {

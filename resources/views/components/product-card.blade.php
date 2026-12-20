@@ -12,11 +12,9 @@
                 class="absolute left-2 top-2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">
                 Sold out
             </span>
-        @elseif ($product->has_discount)
-            <span
-                class="absolute left-2 top-2 rounded-full bg-gold px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">
-                Sale
-            </span>
+        @elseif ($product->badge_label)
+            <span title="{{ $product->badge_label }}"
+                class="absolute left-2 top-2 max-w-[75%] truncate rounded-full bg-gold px-3 py-1 text-xs font-medium text-white sm:left-3 sm:top-3">{{ $product->badge_label }}</span>
         @endif
     </a>
 

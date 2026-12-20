@@ -18,8 +18,15 @@ class Discount extends Model
     public const MAX_PERCENT = 100;
 
     protected $fillable = [
-        'name', 'type', 'category_id', 'product_id',
-        'percent', 'starts_at', 'ends_at', 'is_active',
+        'name',
+        'type',
+        'category_id',
+        'product_id',
+        'percent',
+        'starts_at',
+        'ends_at',
+        'is_active',
+        'show_name_on_cards',
     ];
 
     protected function casts(): array
@@ -29,6 +36,7 @@ class Discount extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
+            'show_name_on_cards' => 'boolean',
         ];
     }
 

@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    /** The applicable discount is looked up once per product object, not once per use. */
+    private ?Discount $resolvedDiscount = null;
+    private bool $discountResolved = false;
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'price', 'compare_price',
         'stock', 'sizes', 'colors', 'is_featured', 'is_active',
@@ -55,11 +58,32 @@ class Product extends Model
         return $image ? asset('storage/' . $image->path) : null;
     }
 
-    /** Discount percentage, or null when there is no discount. */
+    /** The one discount that applies right now (priority rules live in PricingService). */
+    public function getActiveDiscountAttribute(): ?Discount
+    {
+        if (!$this->discountResolved) {
+            $this->resolvedDiscount = app(\App\Services\PricingService::class)->discountFor($this);
+            $this->discountResolved = true;
+        }
+
+        return $this->resolvedDiscount;
+    }
+
     /** Price the customer really pays, after the admin-controlled discount. */
     public function getFinalPriceAttribute(): float
     {
-        return app(\App\Services\PricingService::class)->finalPrice($this);
+        return app(\App\Services\PricingService::class)->priceAfter($this, $this->active_discount);
+    }
+
+    /**
+     * Text for the product-card badge: the real percent of the discount that applies
+     * (e.g. "35% OFF"), or null when no discount applies. Names are never shown on cards.
+     */
+    public function getBadgeLabelAttribute(): ?string
+    {
+        $discount = $this->active_discount;
+
+        return $discount ? $discount->percent . '% OFF' : null;
     }
 
     /**
