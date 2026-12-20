@@ -30,8 +30,11 @@ class AppServiceProvider extends ServiceProvider
             $pricing = app(PricingService::class);
             $rules = $pricing->shippingRules();
 
+            $top = $pricing->topDiscount();
+
             $view->with('freeShippingMin', $rules['free_enabled'] ? Money::bdt($rules['free_min']) : null)
-                 ->with('maxDiscount', $pricing->maxDiscountPercent());
+                ->with('maxDiscount', $top?->percent)
+                ->with('topDiscountName', $top?->name);
         });
     }
 }
