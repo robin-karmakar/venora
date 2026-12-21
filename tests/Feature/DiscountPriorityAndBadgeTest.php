@@ -230,23 +230,34 @@ class DiscountPriorityAndBadgeTest extends TestCase
             ->assertDontSee('Hot Winter');
     }
 
-    public function test_banner_shows_the_top_discount_name_and_percent(): void
+    public function test_banner_shows_the_name_and_percent_when_the_option_is_on(): void
     {
-        $this->discount([
-            'name' => 'gorom offer',
-            'percent' => 35,
-        ]);
+        $this->discount(['name' => 'gorom offer', 'percent' => 35, 'show_name_on_cards' => true]);
+        $this->discount(['name' => 'Hot Winter', 'percent' => 25, 'show_name_on_cards' => true]);
 
-        $this->discount([
-            'name' => 'Hot Winter',
-            'percent' => 25,
-        ]);
-
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('gorom offer — Up to', false)
+        $this->get(route('home'))->assertOk()
+            ->assertSee('gorom offer')
             ->assertSee('35% OFF')
             ->assertDontSee('Hot Winter');
+    }
+
+    public function test_banner_hides_the_name_when_the_option_is_off(): void
+    {
+        $this->discount(['name' => 'gorom offer', 'percent' => 35, 'show_name_on_cards' => false]);
+
+        $this->get(route('home'))->assertOk()
+            ->assertDontSee('gorom offer')
+            ->assertSee('Up to')
+            ->assertSee('35% OFF');
+    }
+
+    public function test_banner_follows_the_winning_discount_option(): void
+    {
+        // The 35% winner has the name OFF; the 25% loser has it ON -> no name on the banner
+        $this->discount(['name' => 'gorom offer', 'percent' => 35, 'show_name_on_cards' => false]);
+        $this->discount(['name' => 'Hot Winter', 'percent' => 25, 'show_name_on_cards' => true]);
+
+        $this->get(route('home'))->assertOk()->assertDontSee('Hot Winter')->assertDontSee('gorom offer');
     }
 
     public function test_banner_is_hidden_when_no_discount_is_running(): void

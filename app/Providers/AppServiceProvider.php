@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('freeShippingMin', $rules['free_enabled'] ? Money::bdt($rules['free_min']) : null)
                 ->with('maxDiscount', $top?->percent)
-                ->with('topDiscountName', $top?->name);
+                ->with('topDiscountName', $top && $top->show_name_on_cards ? $top->name : null);
         });
     }
 }

@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', $discount->exists ? 'Edit Discount' : 'New Discount')
@@ -17,18 +16,8 @@
             ? (bool) old('show_name_on_cards')
             : ($discount->exists ? $discount->show_name_on_cards : true);
 
-        // old() holds UTC text after a failed submit, so convert it back to local for the inputs
-        $startsValue = old('starts_at') !== null
-            ? (\Carbon\Carbon::hasFormat(old('starts_at'), 'Y-m-d H:i:s')
-                ? \App\Support\LocalTime::forInput(old('starts_at'))
-                : '')
-            : \App\Support\LocalTime::forInput($discount->starts_at);
-
-        $endsValue = old('ends_at') !== null
-            ? (\Carbon\Carbon::hasFormat(old('ends_at'), 'Y-m-d H:i:s')
-                ? \App\Support\LocalTime::forInput(old('ends_at'))
-                : '')
-            : \App\Support\LocalTime::forInput($discount->ends_at);
+        $startsValue = old('starts_at') ?? \App\Support\LocalTime::forInput($discount->starts_at);
+        $endsValue = old('ends_at') ?? \App\Support\LocalTime::forInput($discount->ends_at);
     @endphp
 
     <h1 class="text-3xl">{{ $discount->exists ? 'Edit Discount' : 'New Discount' }}</h1>
@@ -37,6 +26,7 @@
         action="{{ $discount->exists ? route('admin.discounts.update', $discount) : route('admin.discounts.store') }}"
         class="mt-6 max-w-2xl space-y-5 border border-sand bg-white p-6">
         @csrf
+
         @if ($discount->exists)
             @method('PUT')
         @endif
@@ -135,9 +125,10 @@
         <label class="flex items-start gap-2 text-sm">
             <input type="checkbox" name="show_name_on_cards" value="1" class="mt-0.5 accent-ink" @checked($showNameOnCards)>
             <span>
-                Show Discount Name on Product Cards
+                Show Discount Name on Promo Banner
                 <span class="block text-xs text-muted">
-                    Off: cards show a generic "Sale" badge. The name stays saved either way.
+                    On: the homepage banner shows this name with the percent. Off: the banner
+                    shows only "Up to X% OFF". Product cards always show the percent only.
                 </span>
             </span>
         </label>
