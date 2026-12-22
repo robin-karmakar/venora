@@ -24,7 +24,7 @@ class DiscountController extends Controller
 
     public function store(DiscountRequest $request)
     {
-        Discount::create($request->validated() + ['is_active' => $request->boolean('is_active')]);
+        Discount::create($request->payload());
 
         return redirect()->route('admin.discounts.index')->with('success', 'Discount created.');
     }
@@ -36,7 +36,7 @@ class DiscountController extends Controller
 
     public function update(DiscountRequest $request, Discount $discount)
     {
-        $discount->update($request->validated() + ['is_active' => $request->boolean('is_active')]);
+        $discount->update($request->payload());
 
         return redirect()->route('admin.discounts.index')->with('success', 'Discount updated.');
     }

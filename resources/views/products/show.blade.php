@@ -115,7 +115,10 @@
                     <div data-tab-panel="desc" class="pt-5 text-sm leading-relaxed">{{ $product->description }}</div>
                     <div data-tab-panel="ship" class="hidden pt-5 text-sm leading-relaxed">
                         @if ($freeShippingMin) Free shipping on orders over {{ $freeShippingMin }}. @endif
-                        Delivery within 2–5 working days. Cash on Delivery available. Easy returns within 7 days.
+                        Delivery within 2–5 working days. Cash on Delivery available.
+                        @if ((int) ($store['return_days'] ?? 0) > 0)
+                            Easy returns within {{ (int) $store['return_days'] }} {{ Str::plural('day', (int) $store['return_days']) }}.
+                        @endif
                     </div>
                 </div>
             </div>

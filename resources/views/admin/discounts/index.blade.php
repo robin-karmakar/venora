@@ -27,47 +27,47 @@
             </thead>
             <tbody class="divide-y divide-sand">
                 @forelse ($discounts as $discount)
-                    @php
-                        $badge = match ($discount->status) {
-                            'running' => 'bg-green-100 text-green-800',
-                            'scheduled' => 'bg-blue-100 text-blue-800',
-                            'expired' => 'bg-gray-200 text-gray-700',
-                            default => 'bg-red-100 text-red-800',
-                        };
-                    @endphp
-                    <tr>
-                        <td class="px-4 py-3 font-medium text-ink">{{ $discount->name }}</td>
-                        <td class="px-4 py-3">
-                            @if ($discount->type === 'store') Whole store
-                            @elseif ($discount->type === 'category') Category: {{ $discount->category?->name }}
-                            @else Product: {{ $discount->product?->name }}
-                            @endif
-                        </td>
-                        <td class="px-4 py-3">{{ $discount->percent }}%{{ $discount->percent === 100 ? ' (free)' : '' }}</td>
-                        <td class="px-4 py-3 text-xs text-muted">
-                            {{ $discount->starts_at?->format('d M Y H:i') ?? 'No start' }}<br>
-                            {{ $discount->ends_at?->format('d M Y H:i') ?? 'No end' }}
-                        </td>
-                        <td class="px-4 py-3"><span
-                                class="rounded-full px-2 py-1 text-xs font-medium {{ $badge }}">{{ ucfirst($discount->status) }}</span>
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="flex items-center justify-end gap-3">
-                                <form method="POST" action="{{ route('admin.discounts.toggle', $discount) }}">
-                                    @csrf @method('PATCH')
-                                    <button type="submit"
-                                        class="text-gold-dark hover:underline">{{ $discount->is_active ? 'Deactivate' : 'Activate' }}</button>
-                                </form>
-                                <a href="{{ route('admin.discounts.edit', $discount) }}"
-                                    class="text-ink hover:underline">Edit</a>
-                                <form method="POST" action="{{ route('admin.discounts.destroy', $discount) }}"
-                                    onsubmit="return confirm('Delete this discount?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="text-red-700 hover:underline">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
+                                    @php
+                    $badge = match ($discount->status) {
+                        'running' => 'bg-green-100 text-green-800',
+                        'scheduled' => 'bg-blue-100 text-blue-800',
+                        'expired' => 'bg-gray-200 text-gray-700',
+                        default => 'bg-red-100 text-red-800',
+                    };
+                                    @endphp
+                                    <tr>
+                                        <td class="px-4 py-3 font-medium text-ink">{{ $discount->name }}</td>
+                                        <td class="px-4 py-3">
+                                            @if ($discount->type === 'store') Whole store
+                                            @elseif ($discount->type === 'category') Category: {{ $discount->category?->name }}
+                                            @else Product: {{ $discount->product?->name }}
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3">{{ $discount->percent }}%{{ $discount->percent === 100 ? ' (free)' : '' }}</td>
+                                        <td class="px-4 py-3 text-xs text-muted">
+                                        {{ \App\Support\LocalTime::format($discount->starts_at) ?? 'No start' }}<br>
+                                        {{ \App\Support\LocalTime::format($discount->ends_at) ?? 'No end' }}
+                                        </td>
+                                        <td class="px-4 py-3"><span
+                                                class="rounded-full px-2 py-1 text-xs font-medium {{ $badge }}">{{ ucfirst($discount->status) }}</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-end gap-3">
+                                                <form method="POST" action="{{ route('admin.discounts.toggle', $discount) }}">
+                                                    @csrf @method('PATCH')
+                                                    <button type="submit"
+                                                        class="text-gold-dark hover:underline">{{ $discount->is_active ? 'Deactivate' : 'Activate' }}</button>
+                                                </form>
+                                                <a href="{{ route('admin.discounts.edit', $discount) }}"
+                                                    class="text-ink hover:underline">Edit</a>
+                                                <form method="POST" action="{{ route('admin.discounts.destroy', $discount) }}"
+                                                    onsubmit="return confirm('Delete this discount?');">
+                                                    @csrf @method('DELETE')
+                                                    <button type="submit" class="text-red-700 hover:underline">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
                 @empty
                     <tr>
                         <td colspan="6" class="px-4 py-12 text-center text-muted">No discounts yet. Create your first one.</td>

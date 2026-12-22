@@ -14,7 +14,7 @@
         @method('PUT')
 
         <div>
-            <label for="shipping_charge" class="mb-1 block text-sm">Standard shipping charge (৳)</label>
+            <label for="shipping_charge" class="mb-1 block text-sm">Standard shipping charge ({{ \App\Support\Money::symbol() }})</label>
             <input id="shipping_charge" type="number" step="0.01" min="0" name="shipping_charge"
                 value="{{ old('shipping_charge', $rules['charge']) }}" required class="{{ $input }}">
             @error('shipping_charge')
@@ -26,7 +26,7 @@
         </label>
 
         <div>
-            <label for="free_shipping_min_amount" class="mb-1 block text-sm">Minimum order for free shipping (৳)</label>
+            <label for="free_shipping_min_amount" class="mb-1 block text-sm">Minimum order for free shipping ({{ \App\Support\Money::symbol() }})</label>
             <input id="free_shipping_min_amount" type="number" step="0.01" min="0" name="free_shipping_min_amount"
                 value="{{ old('free_shipping_min_amount', $rules['free_min']) }}" required class="{{ $input }}">
             @error('free_shipping_min_amount')

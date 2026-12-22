@@ -12,7 +12,7 @@
         {{-- Left panel (desktop only) --}}
         <div class="hidden flex-col justify-center bg-ink p-12 lg:flex">
             <h2 class="font-serif text-4xl text-ivory">Welcome to</h2>
-            <p class="font-serif text-5xl tracking-[0.15em] text-gold">VÉNORA</p>
+            <p class="font-serif text-5xl tracking-[0.15em] text-gold">{{ $store['store_name'] }}</p>
             <p class="mt-4 text-sm text-ivory/70">Sign in to continue your fashion journey.</p>
             <span class="mt-8 h-px w-12 bg-gold"></span>
         </div>

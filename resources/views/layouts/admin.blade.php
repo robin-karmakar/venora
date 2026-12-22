@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin') | VÉNORA Admin</title>
+    <title>@yield('title', 'Admin') | {{ $store['store_name'] }} Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -17,7 +17,7 @@
 
     <header class="bg-ink text-ivory">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm">
-            <a href="{{ route('admin.dashboard') }}" class="font-serif text-xl tracking-[0.2em]">VÉNORA <span
+            <a href="{{ route('admin.dashboard') }}" class="font-serif text-xl tracking-[0.2em]">{{ $store['store_name'] }} <span
                     class="text-xs tracking-normal text-gold">Admin</span></a>
             <nav class="flex flex-wrap items-center gap-5">
                 <a href="{{ route('admin.dashboard') }}"
@@ -26,6 +26,8 @@
                     class="{{ request()->routeIs('admin.discounts.*') ? 'text-gold' : 'hover:text-gold' }}">Discounts</a>
                 <a href="{{ route('admin.shipping.edit') }}"
                     class="{{ request()->routeIs('admin.shipping.*') ? 'text-gold' : 'hover:text-gold' }}">Shipping</a>
+                <a href="{{ route('admin.store.edit') }}"
+                    class="{{ request()->routeIs('admin.store.*') ? 'text-gold' : 'hover:text-gold' }}">Store</a>
                 <a href="{{ route('home') }}" class="text-ivory/70 hover:text-white">View Store</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

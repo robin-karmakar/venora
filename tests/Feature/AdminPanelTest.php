@@ -132,8 +132,8 @@ class AdminPanelTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->post('/admin/discounts', $this->validDiscount([
-                'starts_at' => '2026-12-10 10:00',
-                'ends_at' => '2026-12-09 10:00',
+                'starts_at' => '2026-12-10T10:00',
+                'ends_at' => '2026-12-09T10:00',
             ]))
             ->assertSessionHasErrors('ends_at');
     }
@@ -213,4 +213,79 @@ class AdminPanelTest extends TestCase
             ->put('/admin/shipping', ['shipping_charge' => -5, 'free_shipping_min_amount' => 'abc'])
             ->assertSessionHasErrors(['shipping_charge', 'free_shipping_min_amount']);
     }
+    public function test_dhaka_input_is_saved_as_utc(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+
+        $this->actingAs($this->admin)->post('/admin/discounts', $this->validDiscount([
+            'starts_at' => '2026-12-13T12:00',
+            'ends_at' => '2026-12-14T12:00',
+        ]));
+
+        $discount = Discount::firstOrFail();
+
+        $this->assertSame('2026-12-13 06:00:00', $discount->starts_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-12-14 06:00:00', $discount->ends_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_edit_form_shows_the_same_local_time_that_was_typed(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+        $this->actingAs($this->admin)->post('/admin/discounts', $this->validDiscount([
+            'starts_at' => '2026-12-13T12:00',
+        ]));
+        $discount = Discount::firstOrFail();
+
+        $this->get("/admin/discounts/{$discount->id}/edit")
+            ->assertOk()
+            ->assertSee('value="2026-12-13T12:00"', false);
+    }
+
+    public function test_list_shows_dhaka_time_not_utc(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+        Discount::create([
+            'name' => 'Listed',
+            'type' => 'store',
+            'percent' => 10,
+            'is_active' => true,
+            'starts_at' => '2026-12-13 06:00:00', // UTC
+        ]);
+
+        $this->actingAs($this->admin)->get('/admin/discounts')
+            ->assertSee('13 Dec 2026 12:00');
+    }
+
+    public function test_discount_that_started_a_minute_ago_in_dhaka_time_is_running(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+        $localMinuteAgo = now()->setTimezone('Asia/Dhaka')->subMinute()->format('Y-m-d\TH:i');
+
+        $this->actingAs($this->admin)->post('/admin/discounts', $this->validDiscount([
+            'starts_at' => $localMinuteAgo,
+        ]));
+
+        $this->assertSame('running', Discount::firstOrFail()->status);
+    }
+
+    public function test_discount_starting_in_an_hour_is_scheduled(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+        $localLater = now()->setTimezone('Asia/Dhaka')->addHour()->format('Y-m-d\TH:i');
+
+        $this->actingAs($this->admin)->post('/admin/discounts', $this->validDiscount([
+            'starts_at' => $localLater,
+        ]));
+
+        $this->assertSame('scheduled', Discount::firstOrFail()->status);
+    }
+
+    public function test_invalid_date_text_is_rejected(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/admin/discounts', $this->validDiscount(['starts_at' => '2026-02-30T10:00']))
+            ->assertSessionHasErrors('starts_at');
+
+        $this->assertDatabaseCount('discounts', 0);
+    }    
 }
