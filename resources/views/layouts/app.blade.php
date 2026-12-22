@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Premium Fashion') | VÉNORA</title>
+    <title>@yield('title', 'Premium Fashion') | {{ $store['store_name'] }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
     <div class="bg-ink text-[11px] text-ivory sm:text-xs">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
             <span
-                class="flex-1 text-right">{{ $maxDiscount ? 'Up to ' . $maxDiscount . '% OFF' : 'Cash on Delivery available' }}</span>
+                class="flex-1">{{ $freeShippingMin ? 'Free shipping on orders over ' . $freeShippingMin : 'Delivery across Bangladesh' }}</span>
             <span class="h-4 w-px bg-white/30"></span>
             <span
                 class="flex-1 text-right">{{ $maxDiscount ? 'Up to ' . $maxDiscount . '% OFF' : 'Cash on Delivery available' }}</span>
@@ -38,7 +38,7 @@
                         <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
-                <a href="{{ route('home') }}" class="font-serif text-2xl tracking-[0.2em] text-ink">VÉNORA</a>
+                <a href="{{ route('home') }}" class="font-serif text-2xl tracking-[0.2em] text-ink">{{ $store['store_name'] }}</a>
             </div>
 
             {{-- Desktop navigation --}}
@@ -110,6 +110,7 @@
                         <div class="absolute right-0 top-full hidden pt-4 group-hover:block group-focus-within:block">
                             <div class="min-w-48 border border-sand bg-white py-2 text-sm shadow-sm">
                                 <p class="px-4 py-2 text-xs text-muted">Hello, {{ auth()->user()->name }}</p>
+                                <a href="{{ route('orders.index') }}" class="block px-4 py-2 hover:bg-ivory">My Orders</a>                                
                                 @if (auth()->user()->isAdmin())
                                     <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 hover:bg-ivory">Admin Panel</a>
                                 @endif
@@ -160,6 +161,7 @@
             @endforeach
             <a href="{{ route('cart.index') }}" class="block">Cart ({{ $cartCount }})</a>
             @auth
+                <a href="{{ route('orders.index') }}" class="block">My Orders</a>            
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="block">Logout</button>
@@ -175,7 +177,7 @@
         <div class="border-b border-sand text-sm {{ session('error') ? 'bg-red-50 text-red-800' : 'bg-sand/60 text-ink' }}">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
                 <span>{{ session('error') ?? session('success') }}</span>
-                @if (session('success') && !request()->routeIs('cart.index'))
+                @if (session('success') && !request()->routeIs('cart.index', 'orders.*'))
                     <a href="{{ route('cart.index') }}" class="shrink-0 font-medium text-gold-dark hover:underline">View cart
                         →</a>
                 @endif
@@ -185,21 +187,67 @@
     <main class="flex-1">
         @yield('content')
     </main>
+     @php
+// Footer data from the store settings
+$returnDays = (int) ($store['return_days'] ?? 0);
+
+$phone = trim($store['store_phone'] ?? '');
+$phoneHref = $phone !== '' ? 'tel:' . preg_replace('/[^0-9+]/', '', $phone) : null;
+
+$whatsapp = trim($store['social_whatsapp'] ?? '');
+$whatsappHref = $whatsapp === ''
+    ? null
+    : (str_starts_with(strtolower($whatsapp), 'https://')
+        ? $whatsapp
+        : 'https://wa.me/' . preg_replace('/\D/', '', $whatsapp));
+
+// Empty link = icon is hidden
+$socials = array_filter([
+    'Facebook' => trim($store['social_facebook'] ?? ''),
+    'Instagram' => trim($store['social_instagram'] ?? ''),
+    'YouTube' => trim($store['social_youtube'] ?? ''),
+    'WhatsApp' => $whatsappHref,
+]);
+    @endphp   
 
     {{-- Footer --}}
     <footer class="bg-ink text-ivory">
         <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 lg:grid-cols-4 lg:py-12">
             <div class="col-span-2 lg:col-span-1">
-                <p class="font-serif text-2xl tracking-[0.2em]">VÉNORA</p>
-                <p class="mt-3 text-sm text-ivory/70">Modern, elegant fashion crafted for everyday confidence.</p>
-                <div class="mt-4 flex gap-3">
-                    <a href="#" aria-label="Facebook"
-                        class="flex h-8 w-8 items-center justify-center rounded-full border border-gold text-xs text-gold hover:bg-gold hover:text-white">f</a>
-                    <a href="#" aria-label="Instagram"
-                        class="flex h-8 w-8 items-center justify-center rounded-full border border-gold text-xs text-gold hover:bg-gold hover:text-white">ig</a>
-                    <a href="#" aria-label="YouTube"
-                        class="flex h-8 w-8 items-center justify-center rounded-full border border-gold text-xs text-gold hover:bg-gold hover:text-white">yt</a>
-                </div>
+                <p class="font-serif text-2xl tracking-[0.2em]">{{ $store['store_name'] }}</p>
+                @if (! empty($store['store_tagline']))
+                    <p class="mt-3 text-sm text-ivory/70">{{ $store['store_tagline'] }}</p>
+                @endif
+
+                @if ($socials)
+                    <div class="mt-4 flex gap-3">
+                        @foreach ($socials as $label => $href)
+                            <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $label }}"
+                                class="flex h-8 w-8 items-center justify-center rounded-full border border-gold text-gold hover:bg-gold hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    @switch($label)
+                                        @case('Facebook')
+                                            <path d="M15 4h-2a4 4 0 0 0-4 4v2H7v4h2v6h4v-6h2.5l.5-4h-3V8a1 1 0 0 1 1-1h2z" />
+                                            @break
+                                        @case('Instagram')
+                                            <rect x="4" y="4" width="16" height="16" rx="5" />
+                                            <circle cx="12" cy="12" r="3.5" />
+                                            <circle cx="16.6" cy="7.4" r="0.6" fill="currentColor" />
+                                            @break
+                                        @case('YouTube')
+                                            <rect x="3" y="6" width="18" height="12" rx="3" />
+                                            <path d="M10 9.5v5l4.5-2.5z" />
+                                            @break
+                                        @case('WhatsApp')
+                                            <path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8L4 20z" />
+                                            <path d="M9.2 9c0 3 2.8 5.8 5.8 5.8l1-1.4-1.9-1-.8.8a4 4 0 0 1-1.8-1.8l.8-.8-1-1.9z" />
+                                            @break
+                                    @endswitch
+                                </svg>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
             <div>
                 <h4 class="mb-4 text-sm font-semibold text-gold">Shop</h4>
@@ -218,21 +266,30 @@
                         <li>Free shipping over {{ $freeShippingMin }}</li>
                     @endif
                     <li>Cash on Delivery</li>
-                    <li>Easy returns within 7 days</li>
+                    @if ($returnDays > 0)
+                        <li>Easy returns within {{ $returnDays }} {{ Str::plural('day', $returnDays) }}</li>
+                    @endif
                 </ul>
             </div>
             <div>
                 <h4 class="mb-4 text-sm font-semibold text-gold">Contact</h4>
                 <ul class="space-y-2 text-sm text-ivory/70">
-                    <li>Chattogram, Bangladesh</li>
-                    <li>hello@venora.test</li>
+                    @if (! empty($store['store_address']))
+                        <li>{{ $store['store_address'] }}</li>
+                    @endif
+                    @if ($phoneHref)
+                        <li><a href="{{ $phoneHref }}" class="hover:text-white">{{ $phone }}</a></li>
+                    @endif
+                    @if (! empty($store['store_email']))
+                        <li><a href="mailto:{{ $store['store_email'] }}" class="hover:text-white">{{ $store['store_email'] }}</a></li>
+                    @endif
                 </ul>
             </div>
         </div>
         <div class="border-t border-white/10">
             <div
                 class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-ivory/60 sm:flex-row">
-                <span>© {{ date('Y') }} VÉNORA. All rights reserved.</span>
+                <span>© {{ date('Y') }} {{ $store['store_name'] }}. All rights reserved.</span>
                 <span><a href="#" class="hover:text-white">Privacy Policy</a> | <a href="#"
                         class="hover:text-white">Terms &amp; Conditions</a></span>
             </div>
