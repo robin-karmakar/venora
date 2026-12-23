@@ -123,6 +123,7 @@ class OrderPagesTest extends TestCase
     public function test_admin_cannot_use_the_customer_pages_to_open_someone_elses_order(): void
     {
         $order = $this->placeOrder();
+        
         $admin = User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($admin)->get("/orders/{$order->id}")->assertNotFound();

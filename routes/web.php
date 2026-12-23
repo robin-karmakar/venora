@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\ShippingSettingController;
 use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -45,6 +47,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('store', [StoreSettingController::class, 'edit'])->name('store.edit');
     Route::put('store', [StoreSettingController::class, 'update'])->name('store.update');
+
+    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('products', AdminProductController::class)->except(['show']);
+    Route::patch('products/{product}/toggle', [AdminProductController::class, 'toggle'])->name('products.toggle');
 });
 // Checkout (login required)
 Route::middleware('auth')->group(function () {

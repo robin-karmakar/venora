@@ -17,11 +17,16 @@
 
     <header class="bg-ink text-ivory">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm">
-            <a href="{{ route('admin.dashboard') }}" class="font-serif text-xl tracking-[0.2em]">{{ $store['store_name'] }} <span
+            <a href="{{ route('admin.dashboard') }}"
+                class="font-serif text-xl tracking-[0.2em]">{{ $store['store_name'] }} <span
                     class="text-xs tracking-normal text-gold">Admin</span></a>
             <nav class="flex flex-wrap items-center gap-5">
                 <a href="{{ route('admin.dashboard') }}"
                     class="{{ request()->routeIs('admin.dashboard') ? 'text-gold' : 'hover:text-gold' }}">Dashboard</a>
+                <a href="{{ route('admin.categories.index') }}"
+                    class="{{ request()->routeIs('admin.categories.*') ? 'text-gold' : 'hover:text-gold' }}">Categories</a>
+                <a href="{{ route('admin.products.index') }}"
+                    class="{{ request()->routeIs('admin.products.*') ? 'text-gold' : 'hover:text-gold' }}">Products</a>
                 <a href="{{ route('admin.discounts.index') }}"
                     class="{{ request()->routeIs('admin.discounts.*') ? 'text-gold' : 'hover:text-gold' }}">Discounts</a>
                 <a href="{{ route('admin.shipping.edit') }}"
