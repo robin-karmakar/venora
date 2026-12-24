@@ -31,7 +31,10 @@ class AdminDashboardTest extends TestCase
     {
         $this->counter++;
 
-        return Order::create($override + [
+        $createdAt = $override['created_at'] ?? null;
+        unset($override['created_at']);
+
+        $order = Order::create($override + [
             'order_number' => 'VN-20261224-D' . str_pad((string) $this->counter, 4, '0', STR_PAD_LEFT),
             'customer_name' => 'Rahim',
             'phone' => '+8801700000000',
@@ -42,6 +45,16 @@ class AdminDashboardTest extends TestCase
             'shipping_charge' => 0,
             'total' => $total,
         ]);
+
+        if ($createdAt !== null) {
+            Order::whereKey($order->id)->update([
+                'created_at' => $createdAt,
+            ]);
+
+            $order->refresh();
+        }
+
+        return $order;
     }
 
     private function product(string $slug, int $stock, bool $active = true): Product
@@ -195,4 +208,69 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(1, $response->viewData('runningDiscounts'));
         $response->assertSee('1 running now')->assertSee('standard');
     }
+    public function test_monthly_chart_has_twelve_months_ending_this_month(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+
+        $monthly = $this->actingAs($this->admin)->get('/admin')->assertOk()->viewData('monthly');
+
+        $this->assertCount(12, $monthly);
+        $this->assertSame(now('Asia/Dhaka')->format('M'), $monthly[11]['label']);
+        $this->assertSame(now('Asia/Dhaka')->subMonths(11)->format('M'), $monthly[0]['label']);
+    }
+
+    public function test_monthly_totals_group_by_month_and_skip_cancelled(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+
+        $this->order('delivered', 1000, ['created_at' => now()]);
+        $this->order('pending', 500, ['created_at' => now()]);
+        $this->order('cancelled', 9000, ['created_at' => now()]);
+        $this->order('delivered', 700, ['created_at' => now()->subMonths(2)]);
+
+        $monthly = $this->actingAs($this->admin)->get('/admin')->viewData('monthly');
+
+        $this->assertSame(1500.0, $monthly[11]['total']);
+        $this->assertSame(700.0, $monthly[9]['total']);
+        $this->assertSame(100, $monthly[11]['percent']);
+    }
+
+    public function test_orders_older_than_twelve_months_are_not_counted(): void
+    {
+        $this->order('delivered', 4000, ['created_at' => now()->subMonths(14)]);
+
+        $monthly = $this->actingAs($this->admin)->get('/admin')->viewData('monthly');
+
+        $this->assertSame(0.0, collect($monthly)->sum('total'));
+    }
+
+    public function test_an_order_after_midnight_in_dhaka_counts_in_the_dhaka_month(): void
+    {
+        config(['app.display_timezone' => 'Asia/Dhaka']);
+        $thisMonth = now('Asia/Dhaka')->startOfMonth();
+
+        // 00:30 on the 1st of this month in Dhaka is still the previous month in UTC
+        $order = $this->order('delivered', 800, [
+            'created_at' => $thisMonth->copy()->setTime(0, 30)->setTimezone('UTC'),
+        ]);
+
+        $monthly = $this->actingAs($this->admin)->get('/admin')->viewData('monthly');
+
+        $this->assertSame(800.0, $monthly[11]['total']);
+        $this->assertSame(0.0, $monthly[10]['total']);
+    }
+
+    public function test_chart_shows_a_message_when_there_are_no_sales(): void
+    {
+        $this->actingAs($this->admin)->get('/admin')->assertOk()->assertSee('No sales in the last 12 months yet.');
+    }
+
+    public function test_chart_renders_bars_when_there_are_sales(): void
+    {
+        $this->order('delivered', 1200, ['created_at' => now()]);
+
+        $this->actingAs($this->admin)->get('/admin')->assertOk()
+            ->assertSee('Monthly Sales')
+            ->assertSee('height: 100%', false);
+    }    
 }
