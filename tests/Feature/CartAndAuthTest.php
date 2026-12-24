@@ -309,4 +309,10 @@ class CartAndAuthTest extends TestCase
 
         $this->assertGuest();
     }
+    public function test_role_cannot_be_mass_assigned(): void
+    {
+        $user = User::create(['name' => 'X', 'email' => 'x@example.com', 'password' => 'password123', 'role' => 'admin']);
+
+        $this->assertSame('customer', $user->fresh()->role);
+    }    
 }
