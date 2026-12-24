@@ -27,6 +27,8 @@
                     class="{{ request()->routeIs('admin.categories.*') ? 'text-gold' : 'hover:text-gold' }}">Categories</a>
                 <a href="{{ route('admin.products.index') }}"
                     class="{{ request()->routeIs('admin.products.*') ? 'text-gold' : 'hover:text-gold' }}">Products</a>
+                <a href="{{ route('admin.orders.index') }}"
+                    class="{{ request()->routeIs('admin.orders.*') ? 'text-gold' : 'hover:text-gold' }}">Orders</a>
                 <a href="{{ route('admin.discounts.index') }}"
                     class="{{ request()->routeIs('admin.discounts.*') ? 'text-gold' : 'hover:text-gold' }}">Discounts</a>
                 <a href="{{ route('admin.shipping.edit') }}"
