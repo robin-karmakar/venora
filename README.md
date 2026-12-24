@@ -102,6 +102,7 @@ php artisan serve
 ```
 
 Open http://localhost:8000. For a production build use `npm run build` instead of `npm run dev`.
+> Delivering the store to a client? Follow [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md).
 
 ### Demo admin login
 
@@ -164,7 +165,3 @@ The money logic lives in three services:
 - The newsletter form on the home page is design only; emails are not saved.
 - Privacy Policy and Terms pages are not included (footer links are placeholders).
 - The REST API for a future Flutter app is not built yet. Pricing, cart and order logic sit in services so an API can reuse them.
-
-## License
-
-Add your license here.
